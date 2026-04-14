@@ -2019,13 +2019,13 @@ groups:
         max: RPYL_PID_MAX
       - name: max_angle_inclination_rll
         description: "Maximum inclination in level (angle) mode (ROLL axis). 100=10°"
-        default_value: 450
+        default_value: 150
         field: max_angle_inclination[FD_ROLL]
         min: 100
         max: 900
       - name: max_angle_inclination_pit
         description: "Maximum inclination in level (angle) mode (PITCH axis). 100=10°"
-        default_value: 450
+        default_value: 150
         field: max_angle_inclination[FD_PITCH]
         min: 100
         max: 900

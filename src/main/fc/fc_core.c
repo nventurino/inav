@@ -421,6 +421,11 @@ static void processPilotAndFailSafeActions(float dT)
         // Signal updated rcCommand values to Failsafe system
         failsafeUpdateRcCommandValues();
 
+        if (IS_RC_MODE_ACTIVE(BOXPANIC)) {
+            rcCommand[ROLL] = 0;
+            rcCommand[PITCH] = 0;
+        }
+
         if (FLIGHT_MODE(HEADFREE_MODE)) {
             const float radDiff = degreesToRadians(DECIDEGREES_TO_DEGREES(attitude.values.yaw) - headFreeModeHold);
             const float cosDiff = cos_approx(radDiff);
@@ -671,9 +676,15 @@ void processRx(timeUs_t currentTimeUs)
     DISABLE_FLIGHT_MODE(ANGLE_MODE);
     DISABLE_FLIGHT_MODE(HORIZON_MODE);
     DISABLE_FLIGHT_MODE(ANGLEHOLD_MODE);
+    DISABLE_FLIGHT_MODE(SAFE_BEGINNER_MODE);
+    DISABLE_FLIGHT_MODE(SAFE_INTERMEDIATE_MODE);
 
-    if (sensors(SENSOR_ACC) && (!FLIGHT_MODE(MANUAL_MODE) || autoEnableAngle)) {
-        if (IS_RC_MODE_ACTIVE(BOXANGLE) || autoEnableAngle) {
+    if (sensors(SENSOR_ACC) && (!FLIGHT_MODE(MANUAL_MODE) || autoEnableAngle || IS_RC_MODE_ACTIVE(BOXPANIC))) {
+        if (IS_RC_MODE_ACTIVE(BOXPANIC) || IS_RC_MODE_ACTIVE(BOXBEGINNER)) {
+            ENABLE_FLIGHT_MODE(SAFE_BEGINNER_MODE);
+        } else if (IS_RC_MODE_ACTIVE(BOXINTERMEDIATE)) {
+            ENABLE_FLIGHT_MODE(SAFE_INTERMEDIATE_MODE);
+        } else if (IS_RC_MODE_ACTIVE(BOXANGLE) || autoEnableAngle) {
             ENABLE_FLIGHT_MODE(ANGLE_MODE);
         } else if (IS_RC_MODE_ACTIVE(BOXHORIZON)) {
             ENABLE_FLIGHT_MODE(HORIZON_MODE);
@@ -682,7 +693,7 @@ void processRx(timeUs_t currentTimeUs)
         }
     }
 
-    if (FLIGHT_MODE(ANGLE_MODE) || FLIGHT_MODE(HORIZON_MODE)) {
+    if (FLIGHT_MODE(ANGLE_MODE) || FLIGHT_MODE(HORIZON_MODE) || FLIGHT_MODE(SAFE_BEGINNER_MODE) || FLIGHT_MODE(SAFE_INTERMEDIATE_MODE)) {
         LED1_ON;
     } else {
         LED1_OFF;

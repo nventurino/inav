@@ -662,6 +662,14 @@ static float computePidLevelTarget(flight_dynamics_index_t axis) {
             angleTarget += scaleRange(MAX(0, currentBatteryProfile->nav.fw.cruise_throttle - rcCommand[THROTTLE]), 0, currentBatteryProfile->nav.fw.cruise_throttle - PWM_RANGE_MIN, 0, navConfig()->fw.minThrottleDownPitchAngle);
         }
 
+        // Spektrum SAFE: Throttle-based climb and descent for Basic Mode
+        if (axis == FD_PITCH && FLIGHT_MODE(SAFE_BEGINNER_MODE)) {
+            // Throttle 1500 is neutral. > 1500 pitches UP (negative angle limits in INAV logic), < 1500 pitches DOWN.
+            // Maps 500us throttle swing to max 15 degrees (150 decidegrees).
+            float throttle_offset = (rcCommand[THROTTLE] - 1500) * (-150.0f / 500.0f);
+            angleTarget += throttle_offset;
+        }
+
         //PITCH trim applied by a AutoLevel flight mode and manual pitch trimming
         if (axis == FD_PITCH) {
             DEBUG_SET(DEBUG_AUTOLEVEL, 0, angleTarget * 10);
@@ -1277,7 +1285,7 @@ void FAST_CODE pidController(float dT)
     angleHoldIsLevel = false;
 
     for (uint8_t axis = FD_ROLL; axis <= FD_PITCH; axis++) {
-        if (FLIGHT_MODE(ANGLE_MODE) || FLIGHT_MODE(HORIZON_MODE) || FLIGHT_MODE(ANGLEHOLD_MODE) || isFlightAxisAngleOverrideActive(axis)) {
+        if (FLIGHT_MODE(ANGLE_MODE) || FLIGHT_MODE(HORIZON_MODE) || FLIGHT_MODE(ANGLEHOLD_MODE) || FLIGHT_MODE(SAFE_BEGINNER_MODE) || isFlightAxisAngleOverrideActive(axis)) {
             // If axis angle override, get the correct angle from Logic Conditions
             float angleTarget = getFlightAxisAngleOverride(axis, computePidLevelTarget(axis));
 
@@ -1295,6 +1303,33 @@ void FAST_CODE pidController(float dT)
             canUseFpvCameraMix = false;     // FPVANGLEMIX is incompatible with ANGLE/HORIZON
         } else {
             restartAngleHoldMode = true;
+        }
+    }
+
+    // SAFE Beginner Aileron-to-Rudder Mix (50% from pilot stick)
+    if (FLIGHT_MODE(SAFE_BEGINNER_MODE) && STATE(AIRPLANE)) {
+        pidState[YAW].rateTarget += pidRcCommandToRate(rcCommand[ROLL], ROLL) * 0.5f;
+    }
+
+    // SAFE Intermediate Angle Limits (Wall pushing back)
+    if (FLIGHT_MODE(SAFE_INTERMEDIATE_MODE)) {
+        for (int axis = 0; axis < 2; axis++) { // ROLL and PITCH only
+            float current_angle = attitude.raw[axis];
+            // Intermediate allows additional 20 degrees on top of the base max_angle_inclination limit
+            float max_angle_base = pidProfile()->max_angle_inclination[axis];
+            float max_angle = max_angle_base + 200.0f; 
+            
+            if (current_angle > max_angle) {
+                float correction = (max_angle - current_angle) * (pidBank()->pid[PID_LEVEL].P * 0.2f);
+                if (pidState[axis].rateTarget > correction) {
+                    pidState[axis].rateTarget = correction;
+                }
+            } else if (current_angle < -max_angle) {
+                float correction = (-max_angle - current_angle) * (pidBank()->pid[PID_LEVEL].P * 0.2f);
+                if (pidState[axis].rateTarget < correction) {
+                    pidState[axis].rateTarget = correction;
+                }
+            }
         }
     }
 

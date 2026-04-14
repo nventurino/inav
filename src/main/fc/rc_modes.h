@@ -85,6 +85,9 @@ typedef enum {
     BOXGIMBALRLOCK   = 57,
     BOXGIMBALCENTER  = 58,
     BOXGIMBALHTRK    = 59,
+    BOXPANIC         = 60,
+    BOXBEGINNER      = 61,   // BASIC
+    BOXINTERMEDIATE  = 62,   // INTERMEDIATE
     CHECKBOX_ITEM_COUNT
 } boxId_e;
 

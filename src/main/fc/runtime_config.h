@@ -108,6 +108,8 @@ typedef enum {
     ANGLEHOLD_MODE        = (1 << 17),
     NAV_FW_AUTOLAND       = (1 << 18),
     NAV_SEND_TO           = (1 << 19),
+    SAFE_BEGINNER_MODE    = (1 << 20),
+    SAFE_INTERMEDIATE_MODE= (1 << 21),
 } flightModeFlags_e;
 
 extern uint32_t flightModeFlags;

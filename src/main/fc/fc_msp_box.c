@@ -87,8 +87,8 @@ static const box_t boxes[CHECKBOX_ITEM_COUNT + 1] = {
     { .boxId = BOXOSDALT3,          .boxName = "OSD ALT 3",         .permanentId = 44 },
     { .boxId = BOXNAVCOURSEHOLD,    .boxName = "NAV COURSE HOLD",   .permanentId = 45 },
     { .boxId = BOXBRAKING,          .boxName = "MC BRAKING",        .permanentId = 46 },
-    { .boxId = BOXUSER1,            .boxName = "USER1",             .permanentId = BOX_PERMANENT_ID_USER1 }, // 47
-    { .boxId = BOXUSER2,            .boxName = "USER2",             .permanentId = BOX_PERMANENT_ID_USER2 }, // 48
+//  { .boxId = BOXUSER1,            .boxName = "USER1",             .permanentId = BOX_PERMANENT_ID_USER1 }, // 47
+//  { .boxId = BOXUSER2,            .boxName = "USER2",             .permanentId = BOX_PERMANENT_ID_USER2 }, // 48
     { .boxId = BOXUSER3,            .boxName = "USER3",             .permanentId = BOX_PERMANENT_ID_USER3 }, // 57
     { .boxId = BOXUSER4,            .boxName = "USER4",             .permanentId = BOX_PERMANENT_ID_USER4 }, // 58
     { .boxId = BOXLOITERDIRCHN,     .boxName = "LOITER CHANGE",     .permanentId = 49 },
@@ -109,6 +109,9 @@ static const box_t boxes[CHECKBOX_ITEM_COUNT + 1] = {
     { .boxId = BOXGIMBALRLOCK,      .boxName = "GIMBAL LEVEL ROLL", .permanentId = 66 },
     { .boxId = BOXGIMBALCENTER,     .boxName = "GIMBAL CENTER",     .permanentId = 67 },
     { .boxId = BOXGIMBALHTRK,       .boxName = "GIMBAL HEADTRACKER", .permanentId = 68 },
+    { .boxId = BOXPANIC,            .boxName = "PANIC",             .permanentId = 69 },
+    { .boxId = BOXBEGINNER,         .boxName = "BASIC",             .permanentId = BOX_PERMANENT_ID_USER1 }, // 47
+    { .boxId = BOXINTERMEDIATE,     .boxName = "INTERMEDIATE",      .permanentId = BOX_PERMANENT_ID_USER2 }, // 48
     { .boxId = CHECKBOX_ITEM_COUNT, .boxName = NULL,                .permanentId = 0xFF }
 };
 
@@ -296,6 +299,10 @@ void initActiveBoxIds(void)
         ADD_ACTIVE_BOX(BOXFLAPERON);
     }
 
+    ADD_ACTIVE_BOX(BOXPANIC);
+    ADD_ACTIVE_BOX(BOXBEGINNER);
+    ADD_ACTIVE_BOX(BOXINTERMEDIATE);
+
     ADD_ACTIVE_BOX(BOXBEEPERON);
     ADD_ACTIVE_BOX(BOXBEEPERMUTE);
 
@@ -333,8 +340,8 @@ void initActiveBoxIds(void)
 
 #ifdef USE_PINIOBOX
     // USER modes are only used for PINIO at the moment
-    ADD_ACTIVE_BOX(BOXUSER1);
-    ADD_ACTIVE_BOX(BOXUSER2);
+//    ADD_ACTIVE_BOX(BOXUSER1);
+//    ADD_ACTIVE_BOX(BOXUSER2);
     ADD_ACTIVE_BOX(BOXUSER3);
     ADD_ACTIVE_BOX(BOXUSER4);
 #endif
@@ -450,6 +457,9 @@ void packBoxModeFlags(boxBitmask_t * mspBoxModeFlags)
     CHECK_ACTIVE_BOX(IS_ENABLED(currentMixerProfileIndex),              BOXMIXERPROFILE);
     CHECK_ACTIVE_BOX(IS_ENABLED(IS_RC_MODE_ACTIVE(BOXMIXERTRANSITION)), BOXMIXERTRANSITION);
 #endif
+    CHECK_ACTIVE_BOX(IS_ENABLED(IS_RC_MODE_ACTIVE(BOXPANIC)),           BOXPANIC);
+    CHECK_ACTIVE_BOX(IS_ENABLED(FLIGHT_MODE(SAFE_BEGINNER_MODE)),       BOXBEGINNER);
+    CHECK_ACTIVE_BOX(IS_ENABLED(FLIGHT_MODE(SAFE_INTERMEDIATE_MODE)),   BOXINTERMEDIATE);
     CHECK_ACTIVE_BOX(IS_ENABLED(IS_RC_MODE_ACTIVE(BOXANGLEHOLD)),       BOXANGLEHOLD);
 
 #ifdef USE_SERIAL_GIMBAL
